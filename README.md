@@ -581,3 +581,46 @@ In order to provide a new release of `artifactory-cleanup`, there are two steps 
 1. Bump the version in the [setup.py](setup.py)
 2. Bump the version in the [__init__.py](./artifactory_cleanup/__init__.py)
 3. Create a Git release tag (in format `1.0.1`) by creating a release on GitHub
+
+
+## Support for multi arch buildx images
+
+### Description
+
+Add support for multi arch buildx images. The tags should only have a `list.manifest.json` file which lists the sums. The sums listed in the tags should not be deleted. The removal should remove the `list.manifest.json` file and select the correct sha from the manifest file that are not present in the exclude for sha in `list.manifest.json`.
+
+### Example
+
+```yml
+# artifactory-cleanup.yml
+rules:
+  - name: remove
+    delete: true
+    keep: []
+    docker:
+      - name: remove
+        arch: []
+        exclude:
+          - sha: <sha1>
+          - sha: <sha2>
+        manifest: list.manifest.json
+```
+
+```yml
+# list.manifest.json
+{
+  "sums": [
+    "sha1",
+    "sha2",
+    "sha3"
+  ]
+}
+```
+
+```bash
+artifactory-cleanup -c artifactory-cleanup.yml
+```
+
+### Note
+
+This feature is only available in the latest version of `artifactory-cleanup`. Make sure to update your configuration to use this new feature.
